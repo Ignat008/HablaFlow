@@ -75,7 +75,7 @@ function AppContent() {
         theme={theme}
         toggleTheme={toggleTheme}
         progress={progress}
-        onOpenChat={() => setChatOpen(true)}
+        onOpenChat={() => handleSetView('chat')}
         onOpenAuth={openAuth}
       />
 

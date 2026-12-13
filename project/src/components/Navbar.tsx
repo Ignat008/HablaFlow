@@ -50,7 +50,7 @@ const iconMap: Record<string, typeof LayoutDashboard> = {
 
 export function Navbar({ currentView, setView, theme, toggleTheme, progress, onOpenChat, onOpenAuth }: NavbarProps) {
   const { language, setLanguage, t } = useLanguage();
-  const { configured, user } = useAuth();
+  const { user } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const level = getLevelFromXp(progress.xp);
   const levelProgress = getLevelProgress(progress.xp);
@@ -140,8 +140,7 @@ export function Navbar({ currentView, setView, theme, toggleTheme, progress, onO
           </nav>
 
           <div className="mt-auto pt-6">
-            {configured && (
-              user ? (
+            {user ? (
                 <button
                   onClick={() => onOpenAuth('account')}
                   className="w-full mb-3 flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm border border-primary-200 dark:border-dark-600 text-gray-700 dark:text-gray-300"
@@ -157,8 +156,7 @@ export function Navbar({ currentView, setView, theme, toggleTheme, progress, onO
                   <ShieldCheck className="w-5 h-5" />
                   {t('Sign in')}
                 </button>
-              )
-            )}
+              )}
             <button
               onClick={onOpenChat}
               className="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm bg-dark-900 dark:bg-white text-white dark:text-dark-900 hover:opacity-90 transition-opacity"
@@ -197,6 +195,14 @@ export function Navbar({ currentView, setView, theme, toggleTheme, progress, onO
 
           <div className="flex items-center gap-2">
             <SpainFlag className="hidden sm:block w-9 h-6 rounded shadow-sm" />
+            <button
+              onClick={() => onOpenAuth(user ? 'account' : 'login')}
+              className="w-9 h-9 rounded-lg gradient-bg flex items-center justify-center text-white"
+              aria-label={user ? 'Account' : 'Sign in'}
+              title={user ? 'Account' : 'Sign in'}
+            >
+              <ShieldCheck className="w-4 h-4" />
+            </button>
             <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-coral-50 dark:bg-dark-800">
               <Flame className="w-4 h-4 text-coral-500" />
               <span className="font-semibold text-xs text-gray-900 dark:text-white">{progress.streak}</span>
@@ -242,15 +248,13 @@ export function Navbar({ currentView, setView, theme, toggleTheme, progress, onO
               <MessageCircle className="w-5 h-5" />
               {t('AI Tutor Chat')}
             </button>
-            {configured && (
-              <button
-                onClick={() => { onOpenAuth(user ? 'account' : 'login'); setMobileOpen(false); }}
-                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm border border-primary-200 dark:border-dark-700 text-gray-700 dark:text-gray-300"
-              >
-                <ShieldCheck className="w-5 h-5 text-primary-500" />
-                {user ? (user.email ?? 'Account') : t('Sign in')}
-              </button>
-            )}
+            <button
+              onClick={() => { onOpenAuth(user ? 'account' : 'login'); setMobileOpen(false); }}
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm gradient-bg text-white"
+            >
+              <ShieldCheck className="w-5 h-5" />
+              {user ? (user.email ?? 'Account') : t('Sign in')}
+            </button>
             <label className="mt-3 flex items-center justify-between px-4 py-3 text-sm text-gray-600 dark:text-gray-300">
               <span>{t('Language')}</span>
               <select
