@@ -20,7 +20,7 @@ import { quizUk } from '@/data/vocabularyUk';
 import { formatQuestionCount } from '@/language';
 import { useLanguage } from '@/languageContext';
 import { useVocabularyProgress } from '@/hooks/useVocabularyProgress';
-import { SpanishCrest } from '@/components/SpanishDecorations';
+import { SpanishCrest, SpainFlag, FiestaGarland } from '@/components/SpanishDecorations';
 
 interface QuizViewProps {
   progress: UserProgress;
@@ -138,7 +138,10 @@ export function QuizView({ progress, recordQuizAnswer, markQuizCompleted, markCa
             <h2 className="font-display font-bold text-xl text-gray-900 dark:text-white">{t('Quiz Challenge')}</h2>
             <p className="text-sm text-gray-400">{t('Test your Spanish knowledge')}</p>
           </div>
+          <SpainFlag className="ml-auto w-12 h-8 rounded-md shadow-sm" />
         </div>
+
+        <FiestaGarland className="mx-auto w-full max-w-md -mb-8 text-coral-500/30" />
 
         {/* Stats */}
         {progress.totalAnswers > 0 && (

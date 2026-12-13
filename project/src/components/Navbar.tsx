@@ -19,7 +19,7 @@ import { formatStreak } from '@/language';
 import { useLanguage } from '@/languageContext';
 import { getAvailableWords } from '@/data/wordManager';
 import { flashcards } from '@/data/vocabulary';
-import { BullMark } from './SpanishDecorations';
+import { BullMark, SpainFlag } from './SpanishDecorations';
 
 interface NavbarProps {
   currentView: View;
@@ -64,6 +64,8 @@ export function Navbar({ currentView, setView, theme, toggleTheme, progress, onO
       {/* Desktop sidebar */}
       <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 w-64 bg-white dark:bg-dark-900 border-r border-gray-200 dark:border-dark-700 flex-col z-30">
         <div className="p-6">
+          <SpainFlag className="w-16 h-10 mb-3 rounded-md shadow-sm border border-warmyellow-200/70" />
+          <div className="region-ribbon mb-5" />
           <div className="flex items-center gap-2 mb-8">
             <div className="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center">
               <BullMark className="w-9 h-9 text-white" />
@@ -171,6 +173,7 @@ export function Navbar({ currentView, setView, theme, toggleTheme, progress, onO
           </div>
 
           <div className="flex items-center gap-2">
+            <SpainFlag className="hidden sm:block w-9 h-6 rounded shadow-sm" />
             <div className="flex items-center gap-1 px-2 py-1 rounded-lg bg-coral-50 dark:bg-dark-800">
               <Flame className="w-4 h-4 text-coral-500" />
               <span className="font-semibold text-xs text-gray-900 dark:text-white">{progress.streak}</span>

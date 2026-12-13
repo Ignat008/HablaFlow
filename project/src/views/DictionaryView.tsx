@@ -16,7 +16,7 @@ import { ProgressBar } from '@/components/ProgressBar';
 import { vocabularyUk } from '@/data/vocabularyUk';
 import { formatSavedWordCount } from '@/language';
 import { useLanguage } from '@/languageContext';
-import { AzulejoDivider } from '@/components/SpanishDecorations';
+import { AzulejoDivider, SpainFlag } from '@/components/SpanishDecorations';
 
 interface DictionaryViewProps {
   progress: UserProgress;
@@ -68,6 +68,7 @@ export function DictionaryView({ progress, toggleFavorite, isFavorite, setView }
           <h2 className="font-display font-bold text-xl text-gray-900 dark:text-white">{t('Dictionary')}</h2>
           <p className="text-sm text-gray-400">{t('Browse all words and manage your favorites')}</p>
         </div>
+        <SpainFlag className="ml-auto w-12 h-8 rounded-md shadow-sm" />
       </div>
 
       {/* Favorites summary */}

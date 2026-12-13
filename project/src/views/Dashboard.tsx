@@ -20,7 +20,16 @@ import { ProgressBar } from '@/components/ProgressBar';
 import { formatQuestionCount } from '@/language';
 import { useLanguage } from '@/languageContext';
 import { useVocabularyProgress } from '@/hooks/useVocabularyProgress';
-import { BullMark, SpanishCrest, AzulejoDivider } from '@/components/SpanishDecorations';
+import {
+  BullMark,
+  SpanishCrest,
+  AzulejoDivider,
+  SpainFlag,
+  FlamencoFan,
+  Castanets,
+  MoorishArch,
+  FiestaGarland,
+} from '@/components/SpanishDecorations';
 
 interface DashboardProps {
   progress: UserProgress;
@@ -86,6 +95,8 @@ export function Dashboard({ progress, setView }: DashboardProps) {
         <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-32 translate-x-32" />
         <div className="absolute bottom-0 left-0 w-40 h-40 bg-white/10 rounded-full translate-y-20 -translate-x-20" />
         <BullMark className="absolute -right-5 bottom-[-24px] w-52 h-52 text-white/[0.10]" />
+        <SpainFlag className="absolute right-5 top-5 w-14 h-9 rounded-md shadow-lg opacity-95 hidden sm:block" />
+        <FiestaGarland className="absolute left-1/2 -top-1 w-[310px] -translate-x-1/2 text-warmyellow-200/60" />
         <div className="relative">
           <div className="flex items-center gap-2 mb-2">
             <Sparkles className="w-5 h-5" />
@@ -297,6 +308,30 @@ export function Dashboard({ progress, setView }: DashboardProps) {
             </div>
           </div>
         ))}
+      </div>
+
+      <div className="grid lg:grid-cols-[1fr_1.35fr] gap-4">
+        <div className="gaudi-card relative overflow-hidden rounded-2xl border border-warmyellow-200/70 dark:border-dark-700 bg-white/90 dark:bg-dark-900 p-5">
+          <MoorishArch className="absolute -right-8 -bottom-12 w-44 h-44 text-primary-400/25" />
+          <div className="relative">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary-500">{t('Cultura')}</p>
+            <h4 className="font-display text-lg font-bold text-gray-900 dark:text-white mt-1">Arquitectura española</h4>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 max-w-xs">
+              Gaudí, azulejos y arcos mudéjares se encuentran en una sola ruta visual.
+            </p>
+          </div>
+        </div>
+        <div className="relative overflow-hidden rounded-2xl border border-coral-200/70 dark:border-dark-700 bg-coral-50/70 dark:bg-dark-900 p-5">
+          <FlamencoFan className="absolute right-24 -bottom-14 w-36 h-40 text-coral-500/20" />
+          <Castanets className="absolute -right-3 -bottom-8 w-32 h-32 text-coral-500/25" />
+          <div className="relative max-w-sm">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-coral-600">{t('Tradición')}</p>
+            <h4 className="font-display text-lg font-bold text-gray-900 dark:text-white mt-1">Flamenco, siesta y fiesta</h4>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+              Ritmo, calma y celebración: tres palabras para vivir el día español.
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* Categories overview */}

@@ -16,7 +16,7 @@ import { SpeakButton } from '@/components/SpeakButton';
 import { ProgressBar } from '@/components/ProgressBar';
 import { vocabularyUk } from '@/data/vocabularyUk';
 import { useLanguage } from '@/languageContext';
-import { BullMark, SpanishCrest } from '@/components/SpanishDecorations';
+import { BullMark, SpanishCrest, SpainFlag, FlamencoFan } from '@/components/SpanishDecorations';
 
 interface FlashcardsViewProps {
   progress: UserProgress;
@@ -170,6 +170,8 @@ export function FlashcardsView({
                 <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/10 rounded-full translate-y-16 -translate-x-16" />
                 <BullMark className="absolute -left-8 bottom-[-18px] w-44 h-44 text-white/[0.10]" />
                 <SpanishCrest className="absolute right-5 bottom-5 w-12 h-14 text-warmyellow-200/40" />
+                <SpainFlag className="absolute right-5 top-14 w-12 h-8 rounded-md opacity-80" />
+                <FlamencoFan className="absolute -right-12 -top-16 w-36 h-40 text-coral-900/15 rotate-12" />
                 <div className="absolute top-4 left-4">
                   <span className="text-xs font-medium bg-white/20 px-3 py-1 rounded-full">
                     {language === 'uk'
