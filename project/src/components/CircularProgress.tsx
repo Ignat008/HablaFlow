@@ -11,7 +11,7 @@ export function CircularProgress({
   progress,
   size = 120,
   strokeWidth = 8,
-  color = '#FF7A00',
+  color = '#A94F3D',
   bgColor = '#E2E8F0',
   children,
 }: CircularProgressProps) {

@@ -20,6 +20,7 @@ import { quizUk } from '@/data/vocabularyUk';
 import { formatQuestionCount } from '@/language';
 import { useLanguage } from '@/languageContext';
 import { useVocabularyProgress } from '@/hooks/useVocabularyProgress';
+import { SpanishCrest } from '@/components/SpanishDecorations';
 
 interface QuizViewProps {
   progress: UserProgress;
@@ -130,8 +131,8 @@ export function QuizView({ progress, recordQuizAnswer, markQuizCompleted, markCa
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-coral-500 rounded-xl flex items-center justify-center">
-            <Brain className="w-5 h-5 text-white" />
+          <div className="w-12 h-12 bg-coral-500 rounded-xl flex items-center justify-center">
+            <SpanishCrest className="w-8 h-10 text-warmyellow-100" />
           </div>
           <div>
             <h2 className="font-display font-bold text-xl text-gray-900 dark:text-white">{t('Quiz Challenge')}</h2>

@@ -16,6 +16,7 @@ import { ProgressBar } from '@/components/ProgressBar';
 import { vocabularyUk } from '@/data/vocabularyUk';
 import { formatSavedWordCount } from '@/language';
 import { useLanguage } from '@/languageContext';
+import { AzulejoDivider } from '@/components/SpanishDecorations';
 
 interface DictionaryViewProps {
   progress: UserProgress;
@@ -93,6 +94,8 @@ export function DictionaryView({ progress, toggleFavorite, isFavorite, setView }
           )}
         </div>
       </div>
+
+      <AzulejoDivider className="mx-auto w-full max-w-xs text-primary-300 dark:text-primary-700" />
 
       {/* Search */}
       <div className="relative">

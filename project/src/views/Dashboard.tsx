@@ -20,6 +20,7 @@ import { ProgressBar } from '@/components/ProgressBar';
 import { formatQuestionCount } from '@/language';
 import { useLanguage } from '@/languageContext';
 import { useVocabularyProgress } from '@/hooks/useVocabularyProgress';
+import { BullMark, SpanishCrest, AzulejoDivider } from '@/components/SpanishDecorations';
 
 interface DashboardProps {
   progress: UserProgress;
@@ -81,9 +82,10 @@ export function Dashboard({ progress, setView }: DashboardProps) {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
       {/* Hero greeting */}
-      <div className="relative overflow-hidden rounded-3xl gradient-bg p-6 sm:p-8 text-white">
+      <div className="relative overflow-hidden rounded-3xl spain-hero p-6 sm:p-8 text-white">
         <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-32 translate-x-32" />
         <div className="absolute bottom-0 left-0 w-40 h-40 bg-white/10 rounded-full translate-y-20 -translate-x-20" />
+        <BullMark className="absolute -right-5 bottom-[-24px] w-52 h-52 text-white/[0.10]" />
         <div className="relative">
           <div className="flex items-center gap-2 mb-2">
             <Sparkles className="w-5 h-5" />
@@ -138,7 +140,7 @@ export function Dashboard({ progress, setView }: DashboardProps) {
         {/* Level card */}
         <div className="lg:col-span-2 bg-white dark:bg-dark-900 rounded-2xl p-6 border border-gray-200 dark:border-dark-700">
           <div className="flex items-center gap-2 mb-5">
-            <Trophy className="w-5 h-5 text-warmyellow-500" />
+            <SpanishCrest className="w-7 h-8 text-warmyellow-500" />
             <h3 className="font-display font-bold text-lg text-gray-900 dark:text-white">{t('Your Level')}</h3>
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-6">
@@ -146,7 +148,7 @@ export function Dashboard({ progress, setView }: DashboardProps) {
               progress={levelProgress}
               size={130}
               strokeWidth={10}
-              color="#FF7A00"
+              color="#A94F3D"
             >
               <div className="text-center">
                 <p className="text-3xl font-display font-bold text-gray-900 dark:text-white">{level.level}</p>
@@ -226,7 +228,7 @@ export function Dashboard({ progress, setView }: DashboardProps) {
               progress={accuracy}
               size={130}
               strokeWidth={10}
-              color="#FF4B4B"
+              color="#A92D32"
             >
               <div className="text-center">
                 <p className="text-3xl font-display font-bold text-gray-900 dark:text-white">{accuracy}%</p>
@@ -274,6 +276,27 @@ export function Dashboard({ progress, setView }: DashboardProps) {
             );
           })}
         </div>
+      </div>
+
+      {/* Spanish culinary & cultural accents */}
+      <AzulejoDivider className="mx-auto w-full max-w-xs text-primary-300 dark:text-primary-700" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          ['Paella', '🥘', 'Arroces'],
+          ['Tapas', '🍅', 'Sabores'],
+          ['Churros', '🍫', 'Chocoláte'],
+          ['Cortado', '☕', 'Café'],
+        ].map(([name, icon, detail]) => (
+          <div key={name} className="section-azulejo rounded-2xl border border-primary-100 dark:border-dark-700 bg-white/90 dark:bg-dark-900 p-4 flex items-center gap-3">
+            <span className="w-11 h-11 shrink-0 rounded-full bg-warmyellow-100 dark:bg-dark-800 flex items-center justify-center text-2xl" aria-hidden="true">
+              {icon}
+            </span>
+            <div className="relative">
+              <p className="font-display font-bold text-sm text-gray-900 dark:text-white">{name}</p>
+              <p className="text-[11px] text-gray-400">{detail}</p>
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Categories overview */}

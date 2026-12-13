@@ -19,6 +19,7 @@ import { formatStreak } from '@/language';
 import { useLanguage } from '@/languageContext';
 import { getAvailableWords } from '@/data/wordManager';
 import { flashcards } from '@/data/vocabulary';
+import { BullMark } from './SpanishDecorations';
 
 interface NavbarProps {
   currentView: View;
@@ -65,7 +66,7 @@ export function Navbar({ currentView, setView, theme, toggleTheme, progress, onO
         <div className="p-6">
           <div className="flex items-center gap-2 mb-8">
             <div className="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center">
-              <span className="text-white font-display font-bold text-lg">H</span>
+              <BullMark className="w-9 h-9 text-white" />
             </div>
             <div>
               <h1 className="font-display font-bold text-lg text-gray-900 dark:text-white leading-none">
@@ -164,7 +165,7 @@ export function Navbar({ currentView, setView, theme, toggleTheme, progress, onO
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 gradient-bg rounded-lg flex items-center justify-center">
-              <span className="text-white font-display font-bold text-sm">H</span>
+              <BullMark className="w-7 h-7 text-white" />
             </div>
             <h1 className="font-display font-bold text-base text-gray-900 dark:text-white">HablaFlow</h1>
           </div>

@@ -4,7 +4,7 @@ interface ConfettiProps {
   trigger: boolean;
 }
 
-const colors = ['#FF7A00', '#FF4B4B', '#F5B500', '#FFD84D', '#FF9438'];
+const colors = ['#A94F3D', '#A92D32', '#C58A20', '#ECC45A', '#6F7B3B'];
 
 export function Confetti({ trigger }: ConfettiProps) {
   const [pieces, setPieces] = useState<number[]>([]);

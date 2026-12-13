@@ -49,7 +49,7 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-dark-950 transition-colors duration-300">
+    <div className="min-h-screen bg-[#f7f1e5] dark:bg-dark-950 azulejo-pattern transition-colors duration-300">
       <Navbar
         currentView={view}
         setView={handleSetView}
