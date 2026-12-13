@@ -87,10 +87,7 @@ export function AuthDialog({ open, onClose, initialMode = 'login' }: AuthDialogP
         onClose();
       } else if (mode === 'signup') {
         const data = await apiRequest('/api/auth/signup', 'POST', { email: normalizedEmail, password });
-        setNotice(data.message || 'Account created. Verify your email before sign-in.');
-        if (data.verificationUrl) {
-          setNotice(`${data.message} Development verification link: ${data.verificationUrl}`);
-        }
+        setNotice(data.message || 'Account created. Check your email to verify your account.');
       } else if (mode === 'reset') {
         if (resetToken) {
           if (!passwordRequirements(password)) {
@@ -102,9 +99,7 @@ export function AuthDialog({ open, onClose, initialMode = 'login' }: AuthDialogP
           setResetToken('');
         } else {
           const data = await apiRequest('/api/auth/forgot', 'POST', { email: normalizedEmail });
-          setNotice(data.resetUrl
-            ? `Development reset link: ${data.resetUrl}`
-            : data.message);
+          setNotice(data.message);
         }
       } else if (mode === 'account') {
         if (!isStrongPassword(newPassword)) {

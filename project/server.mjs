@@ -1,4 +1,5 @@
 import express from 'express';
+import 'dotenv/config';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import Database from 'better-sqlite3';
@@ -7,6 +8,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import https from 'node:https';
+import nodemailer from 'nodemailer';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dataDir = path.join(__dirname, 'data');
@@ -79,6 +82,16 @@ db.exec(`
 const app = express();
 const port = Number(process.env.PORT || 4174);
 const production = process.env.NODE_ENV === 'production';
+if (production) {
+  if (!process.env.APP_BASE_URL || !/^https:\/\//i.test(process.env.APP_BASE_URL)) {
+    console.error('Refusing to start: production requires APP_BASE_URL with HTTPS.');
+    process.exit(1);
+  }
+  if (!process.env.SMTP_HOST || !process.env.SMTP_FROM) {
+    console.error('Refusing to start: production requires verified SMTP configuration.');
+    process.exit(1);
+  }
+}
 const sessionCookie = production ? '__Host-hablaflow-session' : 'hablaflow-session';
 const SESSION_MS = 30 * 60 * 1000;
 const BCRYPT_ROUNDS = 12;
@@ -96,6 +109,9 @@ const allowedOrigins = new Set([
   `http://127.0.0.1:${port}`,
   `http://localhost:${port}`,
 ]);
+if (process.env.APP_BASE_URL) {
+  allowedOrigins.add(process.env.APP_BASE_URL.replace(/\/+$/, ''));
+}
 
 app.use((req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -104,9 +120,10 @@ app.use((req, res, next) => {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 
   const origin = req.headers.origin;
-  if (origin && !allowedOrigins.has(origin)) {
-    return res.status(403).json({ error: 'Origin is not allowed.' });
+  if (!origin && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+    return res.status(403).json({ error: 'Origin header required.' });
   }
+  if (origin && !allowedOrigins.has(origin)) return res.status(403).json({ error: 'Origin is not allowed.' });
   if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS') {
     if (origin && !allowedOrigins.has(origin)) return res.status(403).json({ error: 'Invalid origin.' });
   }
@@ -116,6 +133,33 @@ app.use((req, res, next) => {
 const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
 const randomToken = (bytes = 32) => crypto.randomBytes(bytes).toString('base64url');
 const now = () => Date.now();
+
+const mailOutboxDir = path.join(dataDir, 'mail-outbox');
+fs.mkdirSync(mailOutboxDir, { recursive: true, mode: 0o700 });
+
+const deliverMail = async ({ to, subject, text, type }) => {
+  if (!production) {
+    const file = path.join(mailOutboxDir, `${type}-${now()}-${crypto.randomBytes(6).toString('hex')}.json`);
+    fs.writeFileSync(file, JSON.stringify({ to, subject, text }), { mode: 0o600 });
+    return;
+  }
+
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: process.env.SMTP_SECURE === 'true',
+    auth: process.env.SMTP_USER ? {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASSWORD,
+    } : undefined,
+  });
+  await transporter.sendMail({
+    from: process.env.SMTP_FROM,
+    to,
+    subject,
+    text,
+  });
+};
 
 const validateEmail = (email) => typeof email === 'string'
   && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(email.trim())
@@ -130,6 +174,18 @@ const passwordRequirements = (password) => typeof password === 'string'
   && /[^A-Za-z0-9]/.test(password);
 
 const loginAttempts = new Map();
+const generalRequests = new Map();
+app.use((req, res, next) => {
+  const key = req.ip || req.socket.remoteAddress || 'unknown';
+  const entry = generalRequests.get(key);
+  if (!entry || entry.reset <= now()) {
+    generalRequests.set(key, { count: 1, reset: now() + 15 * 60 * 1000 });
+  } else {
+    entry.count += 1;
+    if (entry.count > 300) return res.status(429).json({ error: 'Too many requests.' });
+  }
+  next();
+});
 const rateLimit = (key, limit, windowMs) => {
   const entry = loginAttempts.get(key);
   if (!entry || entry.reset <= now()) {
@@ -195,7 +251,7 @@ app.get('/api/auth/me', (req, res) => {
   });
 });
 
-app.post('/api/auth/signup', (req, res) => {
+app.post('/api/auth/signup', async (req, res, next) => {
   const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
   const password = req.body.password;
   if (!validateEmail(email)) return res.status(400).json({ error: 'Enter a valid email address.' });
@@ -223,10 +279,21 @@ app.post('/api/auth/signup', (req, res) => {
     INSERT INTO verification_tokens(token_hash, user_id, expires_at)
     VALUES (?, ?, ?)
   `).run(hashToken(verificationToken), id, now() + 24 * 60 * 60 * 1000);
+  const baseUrl = process.env.APP_BASE_URL || `http://127.0.0.1:${port}`;
+  try {
+    await deliverMail({
+      to: email,
+      subject: 'Verify your HablaFlow account',
+      text: `Verify your account: ${baseUrl}/api/auth/verify?token=${verificationToken}`,
+      type: 'verify',
+    });
+  } catch (error) {
+    db.prepare('DELETE FROM users WHERE id = ?').run(id);
+    return next(error);
+  }
 
   res.status(201).json({
-    message: 'Account created. Email verification is required before sign-in.',
-    verificationUrl: production ? undefined : `/api/auth/verify?token=${encodeURIComponent(verificationToken)}`,
+    message: 'Account created. Check your email to verify your account.',
   });
 });
 
@@ -287,7 +354,7 @@ app.post('/api/auth/logout', requireAuth, requireMutationProtection, (req, res) 
   res.json({ message: 'Signed out.' });
 });
 
-app.post('/api/auth/forgot', (req, res) => {
+app.post('/api/auth/forgot', async (req, res, next) => {
   const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
   if (validateEmail(email)) {
     const user = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
@@ -296,12 +363,21 @@ app.post('/api/auth/forgot', (req, res) => {
       const token = randomToken();
       db.prepare('INSERT INTO reset_tokens(token_hash, user_id, expires_at) VALUES (?, ?, ?)')
         .run(hashToken(token), user.id, now() + 60 * 60 * 1000);
-      if (!production) req.resetUrl = `/?reset=${encodeURIComponent(token)}`;
+      const baseUrl = process.env.APP_BASE_URL || `http://127.0.0.1:${port}`;
+      try {
+        await deliverMail({
+          to: email,
+          subject: 'Reset your HablaFlow password',
+          text: `Reset your password: ${baseUrl}/?reset=${encodeURIComponent(token)}`,
+          type: 'reset',
+        });
+      } catch (error) {
+        return next(error);
+      }
     }
   }
   res.json({
     message: 'If the email exists, password reset instructions are available.',
-    resetUrl: req.resetUrl,
   });
 });
 
@@ -386,6 +462,30 @@ app.delete('/api/chat', requireAuth, requireMutationProtection, (req, res) => {
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'API endpoint not found.' }));
 
-app.listen(port, '127.0.0.1', () => {
-  console.log(`HablaFlow secure API listening on http://127.0.0.1:${port}`);
+app.use((error, _req, res, _next) => {
+  const code = typeof error?.code === 'string' ? error.code : 'INTERNAL_ERROR';
+  console.error('API request failed', { code });
+  res.status(500).json({ error: 'An unexpected server error occurred.' });
 });
+
+const tlsKeyPath = process.env.TLS_KEY_PATH;
+const tlsCertPath = process.env.TLS_CERT_PATH;
+
+if (tlsKeyPath && tlsCertPath) {
+  try {
+    const credentials = {
+      key: fs.readFileSync(tlsKeyPath),
+      cert: fs.readFileSync(tlsCertPath),
+    };
+    https.createServer(credentials, app).listen(port, '127.0.0.1', () => {
+      console.info(`HablaFlow secure API listening with TLS on https://127.0.0.1:${port}`);
+    });
+  } catch {
+    console.error('TLS certificate or key could not be loaded.');
+    process.exit(1);
+  }
+} else {
+  app.listen(port, '127.0.0.1', () => {
+    console.info(`HablaFlow API listening locally on http://127.0.0.1:${port}`);
+  });
+}

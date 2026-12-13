@@ -66,7 +66,7 @@ export function Navbar({ currentView, setView, theme, toggleTheme, progress, onO
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 w-64 bg-white dark:bg-dark-900 border-r border-gray-200 dark:border-dark-700 flex-col z-30">
+      <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 w-64 overflow-y-auto bg-white dark:bg-dark-900 border-r border-gray-200 dark:border-dark-700 flex-col z-30">
         <div className="p-6">
           <SpainFlag className="w-16 h-10 mb-3 rounded-md shadow-sm border border-warmyellow-200/70" />
           <div className="region-ribbon mb-5" />
