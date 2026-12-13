@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { MessageCircle, ShieldCheck } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
 import type { View } from '@/types';
 import { useTheme } from '@/hooks/useTheme';
 import { useProgress } from '@/hooks/useProgress';
@@ -15,7 +15,7 @@ import { AuthDialog } from '@/components/AuthDialog';
 
 function AppContent() {
   const { t } = useLanguage();
-  const { configured, loading, user } = useAuth();
+  const { configured, loading, user, csrfToken } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const {
     progress,
@@ -26,7 +26,7 @@ function AppContent() {
     toggleFavorite,
     isFavorite,
     updateStreak,
-  } = useProgress(user?.id);
+  } = useProgress(user?.id, csrfToken);
 
   const [view, setView] = useState<View>('dashboard');
   const [chatOpen, setChatOpen] = useState(false);
@@ -81,23 +81,7 @@ function AppContent() {
 
       {/* Main content */}
       <main className="lg:ml-64 pt-16 lg:pt-0 min-h-screen">
-        {configured && !user ? (
-          <div className="max-w-xl mx-auto px-4 py-16">
-            <div className="rounded-3xl border border-primary-100 dark:border-dark-700 bg-white/95 dark:bg-dark-900 p-8 text-center shadow-xl">
-              <div className="w-14 h-14 mx-auto mb-4 rounded-2xl gradient-bg flex items-center justify-center text-white">
-                <ShieldCheck className="w-7 h-7" />
-              </div>
-              <h2 className="font-display text-2xl font-bold text-gray-900 dark:text-white">Sign in to continue</h2>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-                Your progress, favorites and AI chat are available only to your account.
-              </p>
-              <div className="mt-6 flex flex-col sm:flex-row justify-center gap-3">
-                <button onClick={() => openAuth('login')} className="px-5 py-3 rounded-xl gradient-bg text-white font-semibold">Sign in</button>
-                <button onClick={() => openAuth('signup')} className="px-5 py-3 rounded-xl border border-primary-200 dark:border-dark-600 text-gray-700 dark:text-gray-300 font-semibold">Create account</button>
-              </div>
-            </div>
-          </div>
-        ) : view === 'dashboard' ? (
+        {view === 'dashboard' ? (
           <Dashboard progress={progress} setView={handleSetView} />
         ) : view === 'flashcards' ? (
           <FlashcardsView

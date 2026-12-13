@@ -37,7 +37,8 @@ function formatMessage(content: string): string[] {
 export function ChatWidget({ isOpen, onClose, recordChatMessage }: ChatWidgetProps) {
   const { language, t } = useLanguage();
   const { user } = useAuth();
-  const { messages, addMessage, clearChat } = useChat(user?.id);
+  const { csrfToken } = useAuth();
+  const { messages, addMessage, clearChat } = useChat(user?.id, csrfToken);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);

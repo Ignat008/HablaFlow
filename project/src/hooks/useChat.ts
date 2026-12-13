@@ -1,62 +1,46 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { useLocalStorage } from './useLocalStorage';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChatMessage } from '@/types';
-import { supabase } from '@/lib/supabase';
 
 const MAX_MESSAGES = 200;
 
-export function useChat(userId?: string) {
-  const [messages, setMessages] = useLocalStorage<ChatMessage[]>(`hablaflow-chat:${userId ?? 'guest'}`, []);
+export function useChat(userId?: string, csrfToken = '') {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const initialServerLoad = useRef(false);
 
   useEffect(() => {
-    const client = supabase;
-    if (!client || !userId) {
-      initialServerLoad.current = false;
+    if (!userId) {
+      initialServerLoad.current = true;
+      setMessages([]);
       return;
     }
+    initialServerLoad.current = false;
     let active = true;
     void (async () => {
-      const { data } = await client
-        .from('chat_messages')
-        .select('message')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: true });
-      if (active) {
-        const serverMessages = (data ?? [])
-          .map((row) => row.message)
-          .filter((message): message is ChatMessage => Boolean(message));
-        setMessages(serverMessages);
+      try {
+        const response = await fetch('/api/chat', { credentials: 'same-origin' });
+        if (active && response.ok) {
+          const data = await response.json();
+          setMessages(data.messages ?? []);
+        }
+      } finally {
+        if (active) initialServerLoad.current = true;
       }
-      initialServerLoad.current = true;
     })();
     return () => { active = false; };
-  }, [userId, setMessages]);
+  }, [userId]);
 
   useEffect(() => {
-    const client = supabase;
-    if (!client || !userId || !initialServerLoad.current) return;
-    const timer = window.setTimeout(async () => {
-      const { error: deleteError } = await client
-        .from('chat_messages')
-        .delete()
-        .eq('user_id', userId);
-      if (deleteError) {
-        console.error('Unable to update chat history securely.', deleteError.code);
-        return;
-      }
-      if (messages.length > 0) {
-        const rows = messages.slice(-200).map((message) => ({
-          user_id: userId,
-          message,
-          created_at: new Date(message.timestamp).toISOString(),
-        }));
-        const { error } = await client.from('chat_messages').insert(rows);
-        if (error) console.error('Unable to save chat history securely.', error.code);
-      }
+    if (!userId || !csrfToken || !initialServerLoad.current) return;
+    const timer = window.setTimeout(() => {
+      void fetch('/api/chat', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
+        body: JSON.stringify({ messages }),
+      });
     }, 500);
     return () => window.clearTimeout(timer);
-  }, [messages, userId]);
+  }, [messages, userId, csrfToken]);
 
   const addMessage = useCallback((msg: Omit<ChatMessage, 'id' | 'timestamp'>) => {
     const newMsg: ChatMessage = {
@@ -66,11 +50,17 @@ export function useChat(userId?: string) {
     };
     setMessages((prev) => [...prev.slice(-(MAX_MESSAGES - 1)), newMsg]);
     return newMsg;
-  }, [setMessages]);
+  }, []);
 
   const clearChat = useCallback(() => {
     setMessages([]);
-  }, [setMessages]);
-
+    if (userId && csrfToken) {
+      void fetch('/api/chat', {
+        method: 'DELETE',
+        credentials: 'same-origin',
+        headers: { 'X-CSRF-Token': csrfToken },
+      });
+    }
+  }, [userId, csrfToken]);
   return { messages, addMessage, clearChat };
 }
