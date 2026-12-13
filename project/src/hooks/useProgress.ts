@@ -1,8 +1,9 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useLocalStorage } from './useLocalStorage';
 import type { UserProgress } from '@/types';
 import { XP_REWARDS } from '@/data/levels';
 import { getInitialAvailableIds, processVocabularyUnlock } from '@/data/wordManager';
+import { supabase } from '@/lib/supabase';
 
 const todayStr = () => new Date().toISOString().split('T')[0];
 
@@ -41,9 +42,49 @@ function normalizeProgress(progress: Partial<UserProgress> | null | undefined): 
   };
 }
 
-export function useProgress() {
-  const [storedProgress, setProgress] = useLocalStorage<UserProgress>('hablaflow-progress', defaultProgress);
+export function useProgress(userId?: string) {
+  const storageKey = `hablaflow-progress:${userId ?? 'guest'}`;
+  const [storedProgress, setProgress] = useLocalStorage<UserProgress>(storageKey, defaultProgress);
   const progress = normalizeProgress(storedProgress);
+  const initialServerLoad = useRef(false);
+
+  useEffect(() => {
+    const client = supabase;
+    if (!client || !userId) {
+      initialServerLoad.current = false;
+      return;
+    }
+
+    let active = true;
+    void (async () => {
+      const { data } = await client
+        .from('learning_progress')
+        .select('progress')
+        .eq('user_id', userId)
+        .maybeSingle();
+      if (active) {
+        if (!active || !data?.progress) return;
+        setProgress(normalizeProgress(data.progress as Partial<UserProgress>));
+      }
+      initialServerLoad.current = true;
+    })();
+
+    return () => { active = false; };
+  }, [userId, setProgress]);
+
+  useEffect(() => {
+    const client = supabase;
+    if (!client || !userId || !initialServerLoad.current) return;
+    const timer = window.setTimeout(() => {
+      client
+        .from('learning_progress')
+        .upsert({ user_id: userId, progress, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+        .then(({ error }) => {
+          if (error) console.error('Unable to save learning progress securely.', error.code);
+        });
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [progress, userId]);
 
   const updateStreak = useCallback(() => {
     setProgress((prev) => {

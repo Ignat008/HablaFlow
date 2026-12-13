@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import {
   Brain,
   Check,
@@ -74,7 +74,7 @@ export function QuizView({ progress, recordQuizAnswer, markQuizCompleted, markCa
     setScore(0);
     setAnsweredIds([]);
     setState('playing');
-  }, [selectedCategory]);
+  }, [recommendedWords, selectedCategory]);
 
   const handleAnswer = useCallback((optionIndex: number) => {
     if (showFeedback) return;

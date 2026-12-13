@@ -9,10 +9,9 @@ import {
   Target,
   ArrowRight,
   Sparkles,
-  Trophy,
 } from 'lucide-react';
 import type { View, UserProgress } from '@/types';
-import { categories, flashcards } from '@/data/vocabulary';
+import { categories } from '@/data/vocabulary';
 import { quizQuestions } from '@/data/quizData';
 import { getLevelFromXp, getLevelProgress, getNextLevel, levels } from '@/data/levels';
 import { CircularProgress } from '@/components/CircularProgress';

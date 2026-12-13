@@ -9,6 +9,7 @@ import {
   Menu,
   X,
   Sparkles,
+  ShieldCheck,
 } from 'lucide-react';
 import type { View, UserProgress } from '@/types';
 import { getLevelFromXp, getLevelProgress } from '@/data/levels';
@@ -20,6 +21,7 @@ import { useLanguage } from '@/languageContext';
 import { getAvailableWords } from '@/data/wordManager';
 import { flashcards } from '@/data/vocabulary';
 import { BullMark, SpainFlag } from './SpanishDecorations';
+import { useAuth } from '@/auth/AuthContext';
 
 interface NavbarProps {
   currentView: View;
@@ -28,6 +30,7 @@ interface NavbarProps {
   toggleTheme: () => void;
   progress: UserProgress;
   onOpenChat: () => void;
+  onOpenAuth: (mode: 'login' | 'signup' | 'reset' | 'account') => void;
 }
 
 const navItems: { id: View; label: string; icon: typeof LayoutDashboard }[] = [
@@ -45,8 +48,9 @@ const iconMap: Record<string, typeof LayoutDashboard> = {
   Crown: LayoutDashboard,
 };
 
-export function Navbar({ currentView, setView, theme, toggleTheme, progress, onOpenChat }: NavbarProps) {
+export function Navbar({ currentView, setView, theme, toggleTheme, progress, onOpenChat, onOpenAuth }: NavbarProps) {
   const { language, setLanguage, t } = useLanguage();
+  const { configured, user } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const level = getLevelFromXp(progress.xp);
   const levelProgress = getLevelProgress(progress.xp);
@@ -136,6 +140,25 @@ export function Navbar({ currentView, setView, theme, toggleTheme, progress, onO
           </nav>
 
           <div className="mt-auto pt-6">
+            {configured && (
+              user ? (
+                <button
+                  onClick={() => onOpenAuth('account')}
+                  className="w-full mb-3 flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm border border-primary-200 dark:border-dark-600 text-gray-700 dark:text-gray-300"
+                >
+                  <ShieldCheck className="w-5 h-5 text-primary-500" />
+                  <span className="truncate">{user.email}</span>
+                </button>
+              ) : (
+                <button
+                  onClick={() => onOpenAuth('login')}
+                  className="w-full mb-3 flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm gradient-bg text-white"
+                >
+                  <ShieldCheck className="w-5 h-5" />
+                  {t('Sign in')}
+                </button>
+              )
+            )}
             <button
               onClick={onOpenChat}
               className="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm bg-dark-900 dark:bg-white text-white dark:text-dark-900 hover:opacity-90 transition-opacity"
@@ -219,6 +242,15 @@ export function Navbar({ currentView, setView, theme, toggleTheme, progress, onO
               <MessageCircle className="w-5 h-5" />
               {t('AI Tutor Chat')}
             </button>
+            {configured && (
+              <button
+                onClick={() => { onOpenAuth(user ? 'account' : 'login'); setMobileOpen(false); }}
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm border border-primary-200 dark:border-dark-700 text-gray-700 dark:text-gray-300"
+              >
+                <ShieldCheck className="w-5 h-5 text-primary-500" />
+                {user ? (user.email ?? 'Account') : t('Sign in')}
+              </button>
+            )}
             <label className="mt-3 flex items-center justify-between px-4 py-3 text-sm text-gray-600 dark:text-gray-300">
               <span>{t('Language')}</span>
               <select

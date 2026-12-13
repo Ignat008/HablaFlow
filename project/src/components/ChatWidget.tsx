@@ -13,6 +13,7 @@ import { generateAIResponse } from '@/data/aiEngine';
 import { useChat } from '@/hooks/useChat';
 import { SpeakButton } from '@/components/SpeakButton';
 import { useLanguage } from '@/languageContext';
+import { useAuth } from '@/auth/AuthContext';
 
 interface ChatWidgetProps {
   isOpen: boolean;
@@ -35,7 +36,8 @@ function formatMessage(content: string): string[] {
 
 export function ChatWidget({ isOpen, onClose, recordChatMessage }: ChatWidgetProps) {
   const { language, t } = useLanguage();
-  const { messages, addMessage, clearChat } = useChat();
+  const { user } = useAuth();
+  const { messages, addMessage, clearChat } = useChat(user?.id);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);

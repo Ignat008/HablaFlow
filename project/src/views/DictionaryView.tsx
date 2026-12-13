@@ -3,8 +3,6 @@ import {
   BookMarked,
   Heart,
   Search,
-  Volume2,
-  Trash2,
   Layers,
   MessageCircle,
 } from 'lucide-react';
@@ -12,7 +10,6 @@ import type { Category, UserProgress } from '@/types';
 import { categories } from '@/data/vocabulary';
 import { useVocabularyProgress } from '@/hooks/useVocabularyProgress';
 import { SpeakButton } from '@/components/SpeakButton';
-import { ProgressBar } from '@/components/ProgressBar';
 import { vocabularyUk } from '@/data/vocabularyUk';
 import { formatSavedWordCount } from '@/language';
 import { useLanguage } from '@/languageContext';

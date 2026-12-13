@@ -5,7 +5,6 @@ import {
   ChevronRight,
   RotateCw,
   Heart,
-  Volume2,
   Check,
   MessageCircle,
 } from 'lucide-react';
